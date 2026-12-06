@@ -3,8 +3,7 @@ use crate::models::firebase::{
     ServerDocumentType,
 };
 use firestore::{
-    FIREBASE_DEFAULT_DATABASE_ID, FirestoreCache, FirestoreCacheCollectionConfiguration,
-    FirestoreCacheCollectionLoadMode, FirestoreCacheConfiguration, FirestoreDb, FirestoreDbOptions,
+    FIREBASE_DEFAULT_DATABASE_ID, FirestoreCache, FirestoreDb, FirestoreDbOptions,
     FirestoreListenerTarget, FirestoreMemListenStateStorage, FirestoreMemoryCacheBackend,
     ParentPathBuilder, errors::FirestoreError,
 };
@@ -29,6 +28,7 @@ pub struct Firestore {
 }
 
 const TARGET_SERVERS: FirestoreListenerTarget = FirestoreListenerTarget::new(94_u32);
+const SERVERS_CACHE_LISTENER_TARGET: u32 = 1000;
 
 static ONCE: OnceCell<Firestore> = OnceCell::const_new();
 
@@ -59,24 +59,15 @@ impl Firestore {
             .listen()
             .add_target(TARGET_SERVERS, &mut listener)?;
 
-        let mut cache = FirestoreCache::new(
-            SERVERS_COLLECTION.into(),
-            &firestore_db,
-            FirestoreMemoryCacheBackend::new(
-                FirestoreCacheConfiguration::new().add_collection_config(
-                    &firestore_db,
-                    FirestoreCacheCollectionConfiguration::new(
-                        SERVERS_COLLECTION,
-                        FirestoreListenerTarget::new(1000),
-                        FirestoreCacheCollectionLoadMode::PreloadAllDocs,
-                    ),
-                ),
-            )?,
-            FirestoreMemListenStateStorage::new(),
-        )
-        .await?;
-
-        cache.load().await?;
+        let cache = FirestoreCache::memory(&firestore_db)
+            .name(SERVERS_COLLECTION)
+            .collection_with(SERVERS_COLLECTION, |collection| {
+                collection
+                    .preload_all()
+                    .listener_target(SERVERS_CACHE_LISTENER_TARGET)
+            })
+            .build()
+            .await?;
 
         Ok(Self {
             firestore_db,

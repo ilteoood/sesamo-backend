@@ -1,23 +1,40 @@
 name: Deploy to Google App Engine
+
 on:
   push:
+    branches:
+      - master
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-and-test:
+    uses: ./.github/workflows/ci.yml
+    secrets:
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+  publish:
+    needs: build-and-test
     runs-on: ubuntu-latest
     name: Publish to app engine
     steps:
       - name: Checkout master
         uses: actions/checkout@v4
       - name: Restore credentials
-        run: echo "${{ secrets.GCP_SA_KEY }}" | base64 -d > ./firebase_reader.json
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$GCP_SA_KEY"
+          echo "$GCP_SA_KEY" | base64 --decode > ./firebase_reader.json
+          test -s ./firebase_reader.json
       - name: Cache
         uses: Swatinem/rust-cache@v2
       - uses: actions-rust-lang/setup-rust-toolchain@v1
-      - name: Build and test binary
+      - name: Build binary
         uses: houseabsolute/actions-rust-cross@v1
         with:
-          command: both
+          command: build
           target: x86_64-unknown-linux-musl
           args: "--locked --release"
           strip: true
@@ -31,7 +48,6 @@ jobs:
           service_account: ${{ secrets.GCP_SA_EMAIL }}
           credentials_json: ${{ secrets.GCP_SA_KEY }}
       - uses: 'google-github-actions/deploy-appengine@v2'
-        if: github.ref == 'refs/heads/master'
         with:
           project_id: ${{ secrets.PROJECT_ID }}
           flags: --no-cache

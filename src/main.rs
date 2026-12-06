@@ -1,4 +1,6 @@
 use actix_web::{App, HttpResponse, HttpServer, middleware::Logger, web};
+use jsonwebtoken as _;
+use openssl as _;
 use routes::{open, test};
 use std::env;
 
