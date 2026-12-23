@@ -929,9 +929,9 @@ checksum = "5baebc0774151f905a1a2cc41989300b1e6fbb29aff0ceffa1064fdd3088d582"
 
 [[package]]
 name = "firestore"
-version = "0.67.0"
+version = "0.69.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "44b1fbb3ac85dea04216e8e4e5e97fb29e827b6236216b8e392e71f5b90f70ef"
+checksum = "e7edd8d4c43a46803aa70f943abe3f5536fd79732049b81518595e8960f62bc7"
 dependencies = [
  "async-trait",
  "backon",
