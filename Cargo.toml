@@ -6,7 +6,7 @@ edition = "2024"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-actix-web = "4.14.0"
+actix-web = { version = "4.22", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "cookies-0_18", "http2", "unicode", "compat", "ws"] }
 env_logger = "0.11.11"
 firestore = { version = "0.69.0", features = ["caching-memory"] }
 futures = "0.3.33"
