@@ -8,7 +8,7 @@ edition = "2024"
 [dependencies]
 actix-web = { version = "4.22", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "cookies-0_18", "http2", "unicode", "compat", "ws"] }
 env_logger = "0.11.11"
-firestore = { version = "0.69.0", features = ["caching-memory"] }
+firestore = { version = "0.70.1", features = ["caching-memory"] }
 futures = "0.3.33"
 itertools = "0.16.0"
 jsonwebtoken = { version = "12.0.0", features = ["aws_lc_rs"] }
